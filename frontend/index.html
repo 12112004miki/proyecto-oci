@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App OCI - Práctica 3.2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+        }
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .data-section {
+            grid-column: 1 / -1;
+        }
+        .server-info {
+            background: #e8f4fd;
+            border-left-color: #3498db;
+        }
+        .status {
+            background: #e8f6f3;
+            border-left-color: #2ecc71;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        .loading {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        .error {
+            color: #e74c3c;
+            background: #fdedec;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Práctica 3.2 - OCI</h1>
+            <p>Despliegue Frontend/Backend en Oracle Cloud Infrastructure</p>
+        </div>
+        
+        <div class="content">
+            <div class="card status">
+                <h3>Estado del Sistema</h3>
+                <div id="healthStatus" class="loading">Verificando estado del backend...</div>
+                <button onclick="checkHealth()">🔄 Verificar Estado</button>
+            </div>
+            
+            <div class="card server-info">
+                <h3>Información del Servidor</h3>
+                <div id="serverInfo" class="loading">Cargando información del servidor...</div>
+                <button onclick="getServerInfo()">🖥️ Obtener Info</button>
+            </div>
+            
+            <div class="card data-section">
+                <h3>Datos de la API</h3>
+                <div id="apiData" class="loading">Presiona el botón para cargar datos...</div>
+                <button onclick="fetchData()">📊 Cargar Datos</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+        
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                document.getElementById('healthStatus').innerHTML = 
+                    `<strong>Status:</strong> ${data.status}<br>
+                     <strong>Mensaje:</strong> ${data.message}<br>
+                     <strong>Timestamp:</strong> ${new Date(data.timestamp).toLocaleString()}`;
+            } catch (error) {
+                document.getElementById('healthStatus').innerHTML = 
+                    `<div class="error">Error conectando al backend: ${error.message}</div>`;
+            }
+        }
+        
+        async function getServerInfo() {
+            try {
+                const response = await fetch(`${API_BASE}/api/server-info`);
+                const data = await response.json();
+                document.getElementById('serverInfo').innerHTML = 
+                    `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('serverInfo').innerHTML = 
+                    `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function fetchData() {
+            try {
+                const response = await fetch(`${API_BASE}/api/data`);
+                const data = await response.json();
+                
+                let html = `<strong>Servidor:</strong> ${data.server} (${data.region})<br><br>`;
+                html += '<strong>Datos:</strong><ul>';
+                data.data.forEach(item => {
+                    html += `<li>${item.name} - Valor: ${item.value}</li>`;
+                });
+                html += '</ul>';
+                
+                document.getElementById('apiData').innerHTML = html;
+            } catch (error) {
+                document.getElementById('apiData').innerHTML = 
+                    `<div class="error">Error cargando datos: ${error.message}</div>`;
+            }
+        }
+        
+        // Verificar salud al cargar la página
+        checkHealth();
+    </script>
+</body>
+</html>
